@@ -34,15 +34,16 @@ class Currency(_Enum):
 
 class Region(_Enum):
     AZERBAIJAN = "azerbaijan"
-    SAUDI = "saudi"
+    KSA = "ksa"
+    SAUDI = "saudi"  # deprecated, use KSA
 
     @property
     def base_url(self) -> str:
-        return "https://api.gccpay.sa" if self is Region.SAUDI else "https://api.payriff.com"
+        return "https://api.gccpay.sa" if self in (Region.KSA, Region.SAUDI) else "https://api.payriff.com"
 
     @property
     def currency(self) -> Currency:
-        return Currency.SAR if self is Region.SAUDI else Currency.AZN
+        return Currency.SAR if self in (Region.KSA, Region.SAUDI) else Currency.AZN
 
 
 class Language(_Enum):
@@ -206,6 +207,7 @@ class CreateOrderResponse:
     amount: Decimal | None = None
     fee: Decimal | None = None
     total_amount: Decimal | None = None
+    client_secret: str | None = None
 
 
 @dataclass(frozen=True)

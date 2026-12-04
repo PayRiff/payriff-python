@@ -10,7 +10,7 @@ Email **security@payriff.com** instead, with:
 - a description of the issue and its impact,
 - steps or a minimal code sample that reproduces it.
 
-Never include real card numbers, CVVs, app keys or other production secrets in a report. Use
+Never include real card numbers, CVVs, secret keys or other production secrets in a report. Use
 placeholders or test values.
 
 We will confirm that we received your report and keep you informed while we investigate and fix

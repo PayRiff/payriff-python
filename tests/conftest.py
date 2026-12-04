@@ -80,7 +80,7 @@ class MockServer:
 
     def client(self, **options: Any) -> Payriff:
         params: dict[str, Any] = {"merchant_id": "ES1000000", "base_url": self.url, **options}
-        return Payriff(params.pop("app_key", "app-key"), **params)
+        return Payriff(params.pop("secret_key", "secret-key"), **params)
 
     def close(self) -> None:
         self._httpd.shutdown()

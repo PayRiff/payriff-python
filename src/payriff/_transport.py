@@ -50,9 +50,9 @@ def dumps(value: Any) -> str:
 
 
 class Transport:
-    def __init__(self, base_url: str, app_key: str, merchant_id: str | None, timeout: float):
+    def __init__(self, base_url: str, secret_key: str, merchant_id: str | None, timeout: float):
         self._base_url = base_url.rstrip("/")
-        self._app_key = app_key
+        self._secret_key = secret_key
         self._merchant_id = merchant_id
         self._timeout = timeout
         self._opener = urllib.request.build_opener(_NoRedirect)
@@ -69,7 +69,7 @@ class Transport:
         raise ApiError("Unexpected response", status)
 
     def _send(self, request: ApiRequest, accept: str) -> tuple[int, bytes]:
-        headers = {"Accept": accept, "User-Agent": _USER_AGENT, "Authorization": self._app_key}
+        headers = {"Accept": accept, "User-Agent": _USER_AGENT, "Authorization": self._secret_key}
         headers.update({k: v for k, v in request.headers.items() if v is not None})
         data = self._request_body(request)
         if data is not None:

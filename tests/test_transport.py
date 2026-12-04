@@ -29,7 +29,7 @@ def test_sends_auth_and_client_headers(server):
     server.client().orders.get("ORD-1")
 
     headers = server.last.headers
-    assert headers["authorization"] == "app-key"
+    assert headers["authorization"] == "secret-key"
     assert headers["user-agent"] == f"payriff-python/{__version__}"
     assert headers["accept"] == "application/json"
     assert "content-type" not in headers
@@ -137,7 +137,7 @@ def test_download_maps_envelope_error(server):
 
 
 def test_connection_failure_raises_connection_error():
-    client = Payriff("app-key", base_url="http://127.0.0.1:1")
+    client = Payriff("secret-key", base_url="http://127.0.0.1:1")
 
     with pytest.raises(PayriffConnectionError) as info:
         client.orders.get("ORD-1")
@@ -145,7 +145,7 @@ def test_connection_failure_raises_connection_error():
 
 
 def test_timeout_raises_connection_error():
-    client = Payriff("app-key", base_url="http://10.255.255.1", timeout=0.05)
+    client = Payriff("secret-key", base_url="http://10.255.255.1", timeout=0.05)
 
     with pytest.raises(PayriffConnectionError):
         client.orders.get("ORD-1")

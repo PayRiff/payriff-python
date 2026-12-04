@@ -22,7 +22,7 @@ same way. Because of that:
 3. Add or update tests. Every request the SDK sends and every response it parses is covered by
    tests against a local mock server; no test may call the real Payriff API.
 4. Do not break the public API without discussing it in an issue first.
-5. Never commit secrets, app keys, or real card data, including in tests and examples.
+5. Never commit secret keys, other secrets, or real card data, including in tests and examples.
 
 All pull requests must pass CI before they are reviewed. Payriff maintainers review every change
 and decide whether and when it is merged and released.

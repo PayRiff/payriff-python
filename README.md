@@ -24,7 +24,7 @@ from decimal import Decimal
 
 from payriff import Payriff
 
-payriff = Payriff(os.environ["PAYRIFF_APP_KEY"])
+payriff = Payriff(os.environ["PAYRIFF_SECRET_KEY"])
 
 order = payriff.orders.create(
     amount=Decimal("10.00"),
@@ -43,28 +43,30 @@ Create one `Payriff` instance and reuse it. It is safe to share between threads.
 
 | Argument | Required | Default | Notes |
 |---|---|---|---|
-| `app_key` | yes | — | Application key from the Payriff dashboard. |
+| `secret_key` | yes | — | Secret key from the Payriff dashboard. |
 | `merchant_id` | for payouts and invoices | — | Merchant ID (e.g. `ES1000000`). |
 | `timeout` | no | `60.0` | Socket timeout in seconds. Bank operations can take tens of seconds. |
 | `region` | no | `Region.AZERBAIJAN` | API region. Sets the base URL and the default currency. |
 | `base_url` | no | from `region` | Override the API URL, e.g. for testing. The currency still comes from `region`. |
 
-Keep the app key in an environment variable or secret store. Never commit it.
+Keep the secret key in an environment variable or secret store. Never commit it.
+Versions before 0.3.0 called it the app key; `app_key=` still works but is deprecated.
 
-### Saudi Arabia
+### Saudi Arabia (KSA)
 
 ```python
 from payriff import Payriff, Region
 
-payriff = Payriff(os.environ["PAYRIFF_APP_KEY"], region=Region.SAUDI)
+payriff = Payriff(os.environ["PAYRIFF_SECRET_KEY"], region=Region.KSA)
 ```
 
 | Region | API | Default currency |
 |---|---|---|
 | `Region.AZERBAIJAN` | `https://api.payriff.com` | `AZN` |
-| `Region.SAUDI` | `https://api.gccpay.sa` | `SAR` |
+| `Region.KSA` | `https://api.gccpay.sa` | `SAR` |
 
-Use the app key from the dashboard of the same region (`dashboard.gccpay.sa` for Saudi Arabia).
+Use the secret key from the dashboard of the same region (`dashboard.gccpay.sa` for KSA).
+`Region.SAUDI` still works but is deprecated; use `Region.KSA`.
 A `currency` passed on a request always wins over the region default.
 
 ## Orders
@@ -91,6 +93,10 @@ payriff.orders.expire(created.order_id)                    # cancel an unpaid or
 
 receipt_pdf: bytes = payriff.orders.download_receipt(created.order_id)
 ```
+
+`created.client_secret` is set only when the application has an active publishable key; otherwise it
+is `None`. Pass it with the order ID to the Payriff web or mobile SDK, which takes the payment in the
+customer's browser or app. Treat it as a secret: don't log it or put it in URLs.
 
 `OrderInfo.payment_status` is a `PaymentStatus` such as `APPROVED`, `DECLINED`, `PREAUTH_APPROVED` or
 `REFUNDED`. If Payriff adds a status that this SDK version does not know, it returns
@@ -157,7 +163,7 @@ Payouts require `merchant_id` on the client.
 ```python
 from payriff import TransferState
 
-payriff = Payriff(os.environ["PAYRIFF_APP_KEY"], merchant_id=os.environ["PAYRIFF_MERCHANT_ID"])
+payriff = Payriff(os.environ["PAYRIFF_SECRET_KEY"], merchant_id=os.environ["PAYRIFF_MERCHANT_ID"])
 
 masked_name = payriff.payouts.check_cardholder("4169741330151979")   # e.g. "J*** D**"
 
@@ -226,7 +232,7 @@ and `response_id` (quote it when contacting support).
 
 | Exception | When |
 |---|---|
-| `AuthenticationError` | App key rejected (`14010`, `14013`, `14014`, `14015`) |
+| `AuthenticationError` | Secret key rejected (`14010`, `14013`, `14014`, `14015`) |
 | `ValidationError` | Invalid request (`15400` or HTTP 400) |
 | `RequestRejectedError` | Business refusal (`01000`), e.g. application under review |
 | `InsufficientBalanceError` | Not enough wallet balance for a payout (`01200`) |

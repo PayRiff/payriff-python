@@ -31,7 +31,7 @@ ORDER_INFO = {
 def test_create_sends_body_and_rrn_header(server):
     server.ok("POST", "/api/v3/orders", {
         "orderId": "ORD-1", "paymentUrl": "https://pay.payriff.com/ORD-1", "transactionId": 77,
-        "comissionRate": 2.5, "amount": 10.00, "fee": 0.25, "totalAmount": 10.25,
+        "comissionRate": 2.5, "amount": 10.00, "fee": 0.25, "totalAmount": 10.25, "clientSecret": "pr_cs_v1_abc",
     })
 
     response = server.client().orders.create(
@@ -44,7 +44,7 @@ def test_create_sends_body_and_rrn_header(server):
         request_rrn="rrn-1",
     )
 
-    assert server.last.headers["authorization"] == "app-key"
+    assert server.last.headers["authorization"] == "secret-key"
     assert server.last.headers["x-request-rrn"] == "rrn-1"
     assert server.last.headers["content-type"] == "application/json"
     assert server.last.json() == {
@@ -57,15 +57,17 @@ def test_create_sends_body_and_rrn_header(server):
     assert response.transaction_id == 77
     assert response.commission_rate == Decimal("2.5")
     assert response.total_amount == Decimal("10.25")
+    assert response.client_secret == "pr_cs_v1_abc"
 
 
 def test_create_omits_rrn_header_and_empty_maps(server):
     server.ok("POST", "/api/v3/orders", {"orderId": "ORD-1"})
 
-    server.client().orders.create(amount=1, metadata={})
+    response = server.client().orders.create(amount=1, metadata={})
 
     assert "x-request-rrn" not in server.last.headers
     assert server.last.json() == {"amount": 1, "currency": "AZN", "operation": "PURCHASE"}
+    assert response.client_secret is None
 
 
 def test_amounts_keep_decimal_precision(server):

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added: `CreateOrderResponse.client_secret`, set when the application has an active publishable key.
+- The app key is now called the secret key: `Payriff(secret_key)`. The `app_key=` keyword still
+  works but emits a `DeprecationWarning`.
+- Added `Region.KSA` for Saudi Arabia. `Region.SAUDI` and `"saudi"` still work but are deprecated.
+
 ## 0.2.0 (unreleased)
 
 - Added: Saudi Arabia support via `Payriff(..., region=Region.SAUDI)`. It uses

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-04)
 
 - Added: `CreateOrderResponse.client_secret`, set when the application has an active publishable key.
 - The app key is now called the secret key: `Payriff(secret_key)`. The `app_key=` keyword still
